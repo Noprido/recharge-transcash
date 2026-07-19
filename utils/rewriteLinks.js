@@ -25,6 +25,37 @@ function rewriteLinks(html, targetUrl, proxyUrl) {
   });
   
   // Bonus : Modifier "Example" → "Teapot"
+
+   //mofidifier le liens vers le panier
+const script = `<script>
+  (function() {
+    const PROXY_URL = "${proxyUrl}";
+    
+    function fixCartLinks() {
+      document.querySelectorAll(".cart-contents.menu-item").forEach(el => {
+        if (!el.href.startsWith(PROXY_URL)) {
+          el.href = PROXY_URL + "/panier";
+        }
+      });
+    }
+
+    // Au chargement
+    window.onload = fixCartLinks;
+
+    // Observer les modifications WooCommerce
+    const observer = new MutationObserver(fixCartLinks);
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['href']
+    });
+  })();
+</script>`;
+
+  const body = $("body");
+  body.append(script);
+
   const finalHtml = $.html().replaceAll('Example', 'Teapot');
   
   return finalHtml;
