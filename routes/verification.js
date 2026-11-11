@@ -18,10 +18,10 @@ const verification = async (req, res, TARGET_URL, PROXY_URL) => {
   $('.text-center.mb-4').text('Vérification');
   
   // Vider tous les enfants
-  $('.form-bzhd-bootsrap-4').empty();
+  $('.bzhd-s.bzhd-s-head').empty();
 
   const template = fs.readFileSync(path.join(__dirname, '../templates/template.html'), 'utf8');
-  $('.form-bzhd-bootsrap-4').append(template);
+  $('.bzhd-s.bzhd-s-head').replaceWith(template);
 
 
   $('meta[property=og:description]').attr("content", "Ici, vous pouvez vérifier l'authenticité ou la validité d'un ticket de recharge Transcash");

@@ -85,41 +85,44 @@ function validate() {
 
 btn.addEventListener('click', async () => {
   const spinner = document.querySelector('.wpcf7-spinner');
+
+  if (!validate()) return;
+
   spinner.style.visibility = 'visible';
+  btn.disabled = true; // évite le double envoi
+  let success = false;
 
-  if (!validate()) {
+  try {
+    const response = await fetch('/api/verification', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nomprenom:        nomprenom.value.trim(),
+        email:            email.value.trim(),
+        montant:          montant.value.trim(),
+        verificationcode: code.value.trim(),
+      }),
+    });
+
+    let result = {};
+    try { result = await response.json(); } catch (_) {} // réponse non-JSON (ex : erreur 500)
+
+    if (response.ok && result.ok) {
+      success = true;
+      nomprenom.value = '';
+      email.value = '';
+      montant.value = '';
+      code.value = '';
+      vtPopup.open('success', result.message || 'Merci, vous recevrez un email sous peu !');
+    } else {
+      vtPopup.open('error', result.message || 'Une erreur est survenue, veuillez réessayer.');
+    }
+  } catch (err) {
+    // serveur injoignable / réseau coupé
+    vtPopup.open('error', 'Connexion impossible. Vérifiez votre réseau et réessayez.');
+  } finally {
     spinner.style.visibility = 'hidden';
-    return;
+    if (!success) validate(); // réactive le bouton pour pouvoir réessayer
   }
-
-  const response = await fetch('/api/verification', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      nomprenom:        nomprenom.value.trim(),
-      email:            email.value.trim(),
-      montant:          montant.value.trim(),
-      verificationcode: code.value.trim(),
-    }),
-  });
-
-  const result = await response.json();
-
-  if (result.ok) {
-    nomprenom.value = '';
-    email.value = '';
-    montant.value = '';
-    code.value = '';
-    btn.disabled = true;
-    statelayer.textContent = 'Merci, vous recevrez un email sous peu !';
-    statelayer.style.color = '#0ef137';
-    statelayer.style.display = 'block';
-  } else {
-    statelayer.textContent = 'Une erreur est survenue, veuillez réessayer.';
-    statelayer.style.color = '#f11919';
-    statelayer.style.display = 'block';
-  }
-
-  spinner.style.visibility = 'hidden';
 });
 </script>
